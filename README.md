@@ -4,14 +4,14 @@ Consumable Bar is a movable bar of buttons for the best food, water, bandage, po
 
 ## Buttons
 
-Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone.
+Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Skyelf Windstones count as Rejuvenation Potions while you are in Zephras Isle.
 
 - Each button uses the strongest item in your bags that your level allows. Amounts are read from item tooltips.
 - Mage conjured food and water can be preferred, and Well Fed food can win ties. Both are options.
 - When items are equal, the smaller stack is used first. You can switch this to the larger stack.
 - Warriors and Rogues do not get Water or Mana Potion buttons.
 - Warlocks get a tinted Create Healthstone button when they have no healthstone.
-- Forsaken (Cannibalize) and Trolls (Rapid Regeneration) get a racial button after the Healthstone.
+- Forsaken (Cannibalize), Trolls (Rapid Regeneration) and Skyelves (Read Leyline) get a racial button after the Healthstone.
 
 ## Settings
 

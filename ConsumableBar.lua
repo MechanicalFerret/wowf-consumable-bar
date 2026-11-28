@@ -44,9 +44,17 @@ for rank, id in ipairs(HEALTHSTONES) do HEALTHSTONE_RANK[id] = rank end
 
 -- Warlock "Create Healthstone" ranks, strongest first (unknown ids are simply skipped)
 local CREATE_HEALTHSTONE = { 47879, 47878, 27230, 11730, 11729, 5699, 6202, 6201 }
--- Racial abilities that restore something (Forsaken, Trolls). Looked up by name, then
+-- Racial abilities that restore something (Forsaken, Trolls, Skyelf). Looked up by name, then
 -- confirmed against the spellbook, so no spell ids are needed.
-local RACIALS = { "Cannibalize", "Rapid Regeneration" }
+local RACIALS = { "Cannibalize", "Rapid Regeneration", "Read Leyline" }
+-- Skyelf Windstones: Rejuvenation-slot items that only work in Zephras Isle, so they are
+-- matched by item id and only offered while you are in that zone.
+local WINDSTONES = { [255663] = true }
+local WINDSTONE_ZONE = "Zephras Isle"
+local lastInZone
+local function InWindstoneZone()
+	return GetRealZoneText() == WINDSTONE_ZONE or GetZoneText() == WINDSTONE_ZONE
+end
 local CREATE_TINT = { 0.6, 0.45, 1 }
 local CLASS = select(2, UnitClass("player"))
 local IS_WARLOCK = CLASS == "WARLOCK"
@@ -56,7 +64,7 @@ if CLASS == "WARRIOR" or CLASS == "ROGUE" then
 	HIDDEN.water, HIDDEN.manaPotion = true, true
 end
 
-local CLASS_CONSUMABLE, SUB_POTION, SUB_FOOD, SUB_BANDAGE = 0, 1, 5, 7
+local CLASS_CONSUMABLE, SUB_GENERIC, SUB_POTION, SUB_FOOD, SUB_BANDAGE = 0, 0, 1, 5, 7
 
 local GetItemInfoInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -127,7 +135,8 @@ end
 local scanTip = CreateFrame("GameTooltip", "ConsumableBarScanTip", UIParent, "GameTooltipTemplate")
 
 local function ParseUseLine(text, subclass, out)
-	if subclass == SUB_FOOD then
+	text = text:gsub("(%d),(%d)", "%1%2") -- "1,344" -> "1344"
+	if subclass == SUB_FOOD or subclass == SUB_GENERIC then
 		local h, m = text:match("Restores (%d+) health and (%d+) mana over")
 		if h then
 			out.food, out.water = tonumber(h), tonumber(m)
@@ -173,7 +182,7 @@ local function Analyze(id)
 		needsRetry = true
 		return false
 	end
-	if class ~= CLASS_CONSUMABLE or (subclass ~= SUB_POTION and subclass ~= SUB_FOOD and subclass ~= SUB_BANDAGE) then
+	if class ~= CLASS_CONSUMABLE or (subclass ~= SUB_POTION and subclass ~= SUB_FOOD and subclass ~= SUB_BANDAGE and subclass ~= SUB_GENERIC) then
 		analysis[id] = false
 		return false
 	end
@@ -199,7 +208,7 @@ local function Analyze(id)
 		local fs = _G["ConsumableBarScanTipTextLeft" .. i]
 		local text = fs and fs:GetText()
 		if text then
-			if text:find("^Use:") then
+			if text:find("Use:", 1, true) then
 				ParseUseLine(text, subclass, out)
 				if text:lower():find("well fed", 1, true) then out.wellFed = true end
 			elseif text == "Conjured Item" then
@@ -244,8 +253,9 @@ local function ScanItems()
 			if id and not seen[id] then
 				seen[id] = true
 				local rank = HEALTHSTONE_RANK[id]
-				local info = not rank and Analyze(id)
-				if rank or info then
+				local windstone = WINDSTONES[id] and InWindstoneZone()
+				local info = not rank and not WINDSTONES[id] and Analyze(id)
+				if rank or info or windstone then
 					local minLevel = minLevels[id]
 					if not minLevel then
 						local name, _, _, _, level = GetItemInfo(id)
@@ -257,7 +267,10 @@ local function ScanItems()
 						end
 					end
 					if minLevel and minLevel <= playerLevel then
-						if rank then
+						if windstone then
+							-- usable here and nowhere else, so it outranks any ordinary rejuvenation potion
+							consider("rejuvPotion", id, 1e9)
+						elseif rank then
 							consider("healthstone", id, rank)
 						else
 							-- conjured (mage) food and water outrank everything else when preferred
@@ -691,6 +704,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		for _, e in ipairs({
 			"PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED",
 			"GET_ITEM_INFO_RECEIVED", "BAG_UPDATE_COOLDOWN", "SPELL_UPDATE_COOLDOWN", "SPELLS_CHANGED",
+			"ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED",
 			"BAG_UPDATE_DELAYED", -- fires once after any change to what is in the bags
 		}) do
 			pcall(events.RegisterEvent, events, e)
@@ -698,6 +712,13 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		if ns.BuildOptions then ns.BuildOptions() end
 	elseif event == "BAG_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_COOLDOWN" then
 		UpdateCooldowns()
+	elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED_INDOORS" or event == "ZONE_CHANGED" then
+		-- these fire constantly while travelling: only rescan when we cross into or out of the Windstone zone
+		local inZone = InWindstoneZone()
+		if inZone ~= lastInZone then
+			lastInZone = inZone
+			ns.Refresh(true, false)
+		end
 	elseif event == "BAG_UPDATE_DELAYED" then
 		ns.Refresh(true, false)
 	elseif event == "SPELLS_CHANGED" then

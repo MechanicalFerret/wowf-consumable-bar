@@ -37,9 +37,9 @@ local CATEGORY_TIPS = {
 	bandage = "Shows the bandage that heals the most. Used on your friendly target, otherwise on you.",
 	healthPotion = "Shows your strongest healing potion.",
 	manaPotion = "Shows your strongest mana potion.",
-	rejuvPotion = "Shows your strongest potion that restores both health and mana.",
+	rejuvPotion = "Shows your strongest potion that restores both health and mana. Skyelf Windstones also appear here while you are in Zephras Isle.",
 	healthstone = "Shows your best Healthstone. Warlocks without one get a Create Healthstone button.",
-	racial = "Shows Cannibalize (Forsaken) or Rapid Regeneration (Trolls) when you have it.",
+	racial = "Shows Cannibalize (Forsaken), Rapid Regeneration (Trolls) or Read Leyline (Skyelf) when you have it.",
 }
 
 local function Tip(frame, title, text)
