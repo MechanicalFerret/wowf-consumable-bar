@@ -1,33 +1,14 @@
 # Consumable Bar
 
-Consumable Bar is a movable bar of buttons for the best food, water, bandage, potions and healthstone in your bags. It is made for World of Warcraft Forever and pairs with [Buff Bar](https://github.com/MechanicalFerret/wowf-buff-bar).
+A movable bar of buttons for the best consumables in your bags, for World of Warcraft Forever. Pairs with [Buff Bar](https://github.com/MechanicalFerret/wowf-buff-bar).
 
-## Buttons
+## Features
 
-Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Skyelf Windstones count as Rejuvenation Potions while you are in Zephras Isle.
+- **Buttons:** Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Each uses the strongest item your level allows.
+- **Class and race:** Warriors and Rogues get no Water or Mana Potion. Warlocks get a Create Healthstone button. Forsaken, Trolls and Skyelves get a racial button.
+- **Options:** prefer mage conjured items, prefer Well Fed food, use the smaller or larger stack first.
 
-- Each button uses the strongest item in your bags that your level allows. Amounts are read from item tooltips.
-- Mage conjured food and water can be preferred, and Well Fed food can win ties. Both are options.
-- When items are equal, the smaller stack is used first. You can switch this to the larger stack.
-- Warriors and Rogues do not get Water or Mana Potion buttons.
-- Warlocks get a tinted Create Healthstone button when they have no healthstone.
-- Forsaken (Cannibalize), Trolls (Rapid Regeneration) and Skyelves (Read Leyline) get a racial button after the Healthstone.
-
-## Settings
-
-Open them from Game Menu > Options > AddOns > Consumable Bar, or with `/cbar`. Hover an option for a description. The bar grows left or right from a fixed edge, and can be moved by unlocking it or in Edit Mode.
-
-## Commands
-
-- `/cbar`: open settings
-- `/cbar unlock` and `/cbar lock`: unlock or lock the bar for moving
-- `/cbar reset`: reset the bar position
-- `/cbar debug`: print what the bar found in your bags
-
-## Notes
-
-- The bar does not update during combat. It catches up when combat ends, and using a button in combat refreshes that button.
-- Items are detected from English tooltip text, so the addon only works on an English client.
+Settings: Game Menu > Options > AddOns > Consumable Bar, or `/cbar` (`unlock`, `lock`, `reset`, `debug`). The bar can also be moved in Edit Mode. It does not update during combat, and only works on an English client.
 
 ## Installation
 
