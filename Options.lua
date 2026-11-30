@@ -180,7 +180,7 @@ local STACK_CHOICES = {
 	{ value = "LARGE", text = "Larger first" },
 }
 
--- Appearance settings shown beside the bar while it is selected in Edit Mode
+-- Appearance settings in a movable window, shown while the bar is selected in Edit Mode
 local dialog
 
 function ns.ShowEditDialog(bar)
@@ -191,6 +191,12 @@ function ns.ShowEditDialog(bar)
 		dialog:SetFrameStrata("DIALOG")
 		dialog:SetClampedToScreen(true)
 		dialog:EnableMouse(true)
+		-- a free-standing window: it opens in the middle of the screen and is dragged where you want it
+		dialog:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+		dialog:SetMovable(true)
+		dialog:RegisterForDrag("LeftButton")
+		dialog:SetScript("OnDragStart", dialog.StartMoving)
+		dialog:SetScript("OnDragStop", dialog.StopMovingOrSizing)
 		dialog:SetBackdrop({
 			bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
 			edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -217,14 +223,6 @@ function ns.ShowEditDialog(bar)
 		Checkbox(dialog, "Show item counts", 20, y - 26,
 			function() return db.showCount end, function(v) db.showCount = v; ns.ApplySettings() end)
 		ResetButton(dialog, 20, y - 58)
-	end
-	-- below the bar when it is in the top half of the screen, above otherwise
-	local _, cy = bar:GetCenter()
-	dialog:ClearAllPoints()
-	if cy and cy > UIParent:GetHeight() / 2 / (bar:GetEffectiveScale() / UIParent:GetEffectiveScale()) then
-		dialog:SetPoint("TOP", bar, "BOTTOM", 0, -12)
-	else
-		dialog:SetPoint("BOTTOM", bar, "TOP", 0, 12)
 	end
 	for _, fn in ipairs(refreshers) do fn() end
 	dialog:Show()
