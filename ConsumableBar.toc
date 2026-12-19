@@ -1,7 +1,8 @@
 ## Interface: 16001, 11507, 11509
 ## Title: Consumable Bar
 ## Notes: A movable bar of clickable buttons for your best Food, Water, Healing Potion, Mana Potion and Healthstone.
-## Version: 1.2.1
+## Version: 1.2.2
+## IconTexture: Interface\Icons\INV_Potion_54
 ## SavedVariables: ConsumableBarDB
 
 ConsumableBar.lua
