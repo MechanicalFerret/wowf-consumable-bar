@@ -4,7 +4,7 @@ A movable bar of buttons for the best consumables in your bags, for World of War
 
 ## Features
 
-- **Buttons:** Well Fed Food, Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Each uses the strongest item your level allows.
+- **Buttons:** Well Fed Food (turn it off to count those foods as Food), Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Each uses the strongest item your level allows.
 - **Class and race:** Warriors and Rogues get no Water or Mana Potion. Warlocks get a Create Healthstone button. Forsaken, Trolls and Skyelves get a racial button.
 - **Options:** prefer mage conjured items, use the smaller or larger stack first, and dim (with time left), hide or keep the Well Fed Food button while you are Well Fed.
 

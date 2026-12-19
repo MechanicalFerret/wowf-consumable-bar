@@ -276,8 +276,8 @@ local function ScanItems()
 						else
 							-- conjured (mage) food and water outrank everything else when preferred
 							local bonus = (db.preferMage and info.conjured) and 1e9 or 0
-							-- Well Fed food has its own button, so it stays off the plain Food one
-							if info.food then consider(info.wellFed and "wellFed" or "food", id, info.food + bonus) end
+							-- Well Fed food has its own button; with that button off it is ordinary food
+							if info.food then consider(info.wellFed and db.show.wellFed and "wellFed" or "food", id, info.food + bonus) end
 							if info.water and not HIDDEN.water then consider("water", id, info.water + bonus) end
 							if info.bandage then consider("bandage", id, info.bandage) end
 							if info.hp and info.mp then

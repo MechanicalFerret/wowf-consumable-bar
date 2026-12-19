@@ -324,7 +324,11 @@ function ns.BuildOptions()
 		if not ns.HIDDEN[cat] then
 			Checkbox(panel, ns.LABELS[cat], 330, -96 - row * 24,
 				function() return db.show[cat] end,
-				function(v) db.show[cat] = v; ns.ApplySettings() end,
+				function(v)
+					db.show[cat] = v
+					ns.ApplySettings()
+					if cat == "wellFed" then ns.Refresh(true, false) end -- (changes what the Food button picks)
+				end,
 				CATEGORY_TIPS[cat], 170)
 			row = row + 1
 		end
