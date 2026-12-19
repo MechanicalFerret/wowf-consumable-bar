@@ -1,7 +1,8 @@
 local ADDON, ns = ...
 
-local CATEGORIES = { "food", "water", "bandage", "healthPotion", "manaPotion", "rejuvPotion", "healthstone", "racial" }
+local CATEGORIES = { "wellFed", "food", "water", "bandage", "healthPotion", "manaPotion", "rejuvPotion", "healthstone", "racial" }
 local LABELS = {
+	wellFed = "Well Fed Food",
 	food = "Food",
 	water = "Water",
 	bandage = "Bandage",
@@ -22,10 +23,10 @@ local DEFAULTS = {
 	hideEmpty = true,
 	showCount = true,
 	showTooltip = true,
-	preferWellFed = true, -- Well Fed food wins ties against equal food
+	wellFedMode = "DIM", -- while Well Fed: DIM (dim + time left), HIDE (hide the button), OFF (ignore)
 	stackPref = "SMALL", -- tie between equal items: SMALL uses up the smaller stack first, LARGE the larger
 	preferMage = true, -- conjured food and water beat any other food and water
-	show = { food = true, water = true, bandage = true, healthPotion = true, manaPotion = true, rejuvPotion = true, healthstone = true, racial = true },
+	show = { wellFed = true, food = true, water = true, bandage = true, healthPotion = true, manaPotion = true, rejuvPotion = true, healthstone = true, racial = true },
 	pos = { 0, -200 }, -- anchor edge: x, y from the screen centre, in UIParent units
 }
 
@@ -275,8 +276,8 @@ local function ScanItems()
 						else
 							-- conjured (mage) food and water outrank everything else when preferred
 							local bonus = (db.preferMage and info.conjured) and 1e9 or 0
-							-- the 0.5 only breaks ties: amounts are whole numbers, so Well Fed food never loses to equal food
-							if info.food then consider("food", id, info.food + bonus + ((db.preferWellFed and info.wellFed) and 0.5 or 0)) end
+							-- Well Fed food has its own button, so it stays off the plain Food one
+							if info.food then consider(info.wellFed and "wellFed" or "food", id, info.food + bonus) end
 							if info.water and not HIDDEN.water then consider("water", id, info.water + bonus) end
 							if info.bandage then consider("bandage", id, info.bandage) end
 							if info.hp and info.mp then
@@ -352,6 +353,37 @@ local function SavePosition()
 	ApplyPosition()
 end
 
+-- When the Well Fed buff runs out: nil without the buff, 0 when it has no timer
+local function WellFedExpiry()
+	for i = 1, 64 do
+		local name, expires
+		if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+			local d = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
+			if d then name, expires = d.name, d.expirationTime end
+		else
+			local n, _, _, _, _, e = UnitBuff("player", i)
+			name, expires = n, e
+		end
+		if not name then return end
+		if name == "Well Fed" then return expires or 0 end
+	end
+end
+local lastExpiry
+
+local function FormatTime(sec)
+	if sec >= 3600 then return string.format("%dh", math.ceil(sec / 3600)) end
+	if sec >= 60 then return string.format("%dm", math.ceil(sec / 60)) end
+	return string.format("%d", math.max(sec, 0))
+end
+
+-- DIM mode: dims the Well Fed button while the buff is up and shows its time left
+local function ApplyWellFed(b)
+	if InCombatLockdown() or not b.itemID then return end
+	local expires = db.wellFedMode == "DIM" and WellFedExpiry()
+	b.icon:SetAlpha(expires and 0.45 or 1)
+	b.timer:SetText(expires and expires > 0 and FormatTime(expires - GetTime()) or "")
+end
+
 local function CreateButton(cat)
 	local b = CreateFrame("Button", "ConsumableBarButton" .. cat, bar, "SecureActionButtonTemplate")
 	b.category = cat
@@ -367,6 +399,18 @@ local function CreateButton(cat)
 
 	b.cooldown = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
 	b.cooldown:SetAllPoints()
+
+	if cat == "wellFed" then
+		b.timer = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+		b.timer:SetPoint("TOP", 0, -3)
+		local acc = 0
+		b:SetScript("OnUpdate", function(self, elapsed)
+			acc = acc + elapsed
+			if acc < 1 then return end
+			acc = 0
+			ApplyWellFed(self)
+		end)
+	end
 
 	-- same border, pressed and hover textures as the stock action buttons
 	b:SetNormalTexture("Interface\\Buttons\\UI-Quickslot2")
@@ -444,8 +488,10 @@ local function UpdateButton(b)
 		b.icon:SetAlpha(0.4)
 		b.count:SetText("")
 		b.cooldown:Clear()
+		if b.timer then b.timer:SetText("") end
 		return
 	end
+	if b.timer then ApplyWellFed(b) end
 	UpdateCooldown(b)
 end
 
@@ -466,6 +512,11 @@ local function SetClickAttributes(b)
 	end
 end
 
+-- HIDE mode: the Well Fed button leaves the bar while the buff is up
+local function WellFedHidden()
+	return db.wellFedMode == "HIDE" and not Movable() and WellFedExpiry() ~= nil
+end
+
 -- Resizes, repositions and re-targets the secure buttons. Protected, so never in combat.
 local function Layout()
 	if InCombatLockdown() then
@@ -479,6 +530,7 @@ local function Layout()
 	ApplyPosition()
 
 	local shown = 0
+	local hideWellFed = WellFedHidden()
 	for _, cat in ipairs(CATEGORIES) do
 		local b = buttons[cat]
 		b.itemID = slots[cat]
@@ -489,6 +541,7 @@ local function Layout()
 		end
 		-- the racial slot only ever appears when you actually have one
 		local visible = db.show[cat] and not HIDDEN[cat] and (b.itemID or b.spellID or (not db.hideEmpty and cat ~= "racial"))
+			and not (cat == "wellFed" and hideWellFed)
 		if visible then
 			local offset = shown * (size + spacing)
 			b:ClearAllPoints()
@@ -526,6 +579,7 @@ local function Signature()
 	for i, cat in ipairs(CATEGORIES) do t[i] = tostring(slots[cat] or "-") end
 	t[#t + 1] = tostring(racialSpell)
 	t[#t + 1] = tostring(createSpell)
+	t[#t + 1] = tostring(WellFedHidden())
 	return table.concat(t, ",")
 end
 
@@ -709,6 +763,11 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		}) do
 			pcall(events.RegisterEvent, events, e)
 		end
+		if events.RegisterUnitEvent then
+			pcall(events.RegisterUnitEvent, events, "UNIT_AURA", "player")
+		else
+			pcall(events.RegisterEvent, events, "UNIT_AURA")
+		end
 		if ns.BuildOptions then ns.BuildOptions() end
 	elseif event == "BAG_UPDATE_COOLDOWN" or event == "SPELL_UPDATE_COOLDOWN" then
 		UpdateCooldowns()
@@ -718,6 +777,15 @@ events:SetScript("OnEvent", function(_, event, arg1)
 		if inZone ~= lastInZone then
 			lastInZone = inZone
 			ns.Refresh(true, false)
+		end
+	elseif event == "UNIT_AURA" then
+		-- only the Well Fed buff matters (combat is handled on leaving it)
+		if arg1 == "player" and not InCombatLockdown() then
+			local expires = WellFedExpiry()
+			if expires ~= lastExpiry then
+				lastExpiry = expires
+				ns.Refresh(false, false)
+			end
 		end
 	elseif event == "BAG_UPDATE_DELAYED" then
 		ns.Refresh(true, false)

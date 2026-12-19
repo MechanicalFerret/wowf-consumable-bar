@@ -4,9 +4,9 @@ A movable bar of buttons for the best consumables in your bags, for World of War
 
 ## Features
 
-- **Buttons:** Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Each uses the strongest item your level allows.
+- **Buttons:** Well Fed Food, Food, Water, Bandage, Healing Potion, Mana Potion, Rejuvenation Potion and Healthstone. Each uses the strongest item your level allows.
 - **Class and race:** Warriors and Rogues get no Water or Mana Potion. Warlocks get a Create Healthstone button. Forsaken, Trolls and Skyelves get a racial button.
-- **Options:** prefer mage conjured items, prefer Well Fed food, use the smaller or larger stack first.
+- **Options:** prefer mage conjured items, use the smaller or larger stack first, and dim (with time left), hide or keep the Well Fed Food button while you are Well Fed.
 
 Settings: Game Menu > Options > AddOns > Consumable Bar, or `/cbar` (`unlock`, `lock`, `reset`, `debug`). The bar can also be moved in Edit Mode. It does not update during combat, and only works on an English client.
 

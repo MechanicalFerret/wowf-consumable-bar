@@ -23,8 +23,8 @@ local TIPS = {
 	["Show item counts"] = "Shows how many of each item you carry on its button.",
 	["Show tooltips"] = "Shows the item or ability tooltip when you hover a button.",
 	["Always use Mage items"] = "Conjured food and water are chosen before any other food or water, even if the others restore more.",
-	["Prefer Well Fed food"] = "When two foods restore the same amount, the one that grants the Well Fed buff is chosen.",
 	size = "Size of each button.",
+	wellFedMode = "What happens to the Well Fed Food button while you have the buff. Dim keeps it and shows the time left, Hide removes it until the buff fades, Ignore does nothing. The buff is not checked in combat.",
 	spacing = "Gap between buttons.",
 	scale = "Scales the whole bar.",
 	direction = "Which edge the bar is anchored to. Grow right keeps the left edge fixed, grow left keeps the right edge fixed, so buttons appearing or disappearing extend away from that edge.",
@@ -32,7 +32,8 @@ local TIPS = {
 	reset = "Moves the bar back to its default position.",
 }
 local CATEGORY_TIPS = {
-	food = "Shows the food that restores the most health.",
+	wellFed = "Shows the food granting the Well Fed buff that restores the most health.",
+	food = "Shows the food without the Well Fed buff that restores the most health.",
 	water = "Shows the drink that restores the most mana.",
 	bandage = "Shows the bandage that heals the most. Used on your friendly target, otherwise on you.",
 	healthPotion = "Shows your strongest healing potion.",
@@ -133,7 +134,7 @@ local function Slider(parent, label, x, y, min, max, step, key, fmt)
 	return s
 end
 
-local DROPDOWN_LABELS = { direction = "Direction", stackPref = "Stack tie-break" }
+local DROPDOWN_LABELS = { direction = "Direction", stackPref = "Stack tie-break", wellFedMode = "While Well Fed" }
 local ddCount = 0
 -- choices: { { value =, text = }, ... }; the first one is the default for a missing/unknown value
 local function Dropdown(parent, x, y, key, choices, set, get, labelW)
@@ -178,6 +179,12 @@ local DIRECTIONS = {
 local STACK_CHOICES = {
 	{ value = "SMALL", text = "Smaller first" },
 	{ value = "LARGE", text = "Larger first" },
+}
+
+local WELL_FED_CHOICES = {
+	{ value = "DIM", text = "Dim" },
+	{ value = "HIDE", text = "Hide" },
+	{ value = "OFF", text = "Ignore" },
 }
 
 -- Appearance settings in a movable window, shown while the bar is selected in Edit Mode
@@ -307,8 +314,8 @@ function ns.BuildOptions()
 	check("Show item counts", function() return db.showCount end, function(v) db.showCount = v; ns.ApplySettings() end)
 	check("Show tooltips", function() return db.showTooltip end, function(v) db.showTooltip = v end)
 	check("Always use Mage items", function() return db.preferMage end, function(v) db.preferMage = v; ns.Refresh(true, false) end)
-	check("Prefer Well Fed food", function() return db.preferWellFed end, function(v) db.preferWellFed = v; ns.Refresh(true, false) end)
 	Dropdown(panel, 16, y, "stackPref", STACK_CHOICES, function(v) db.stackPref = v; ns.Refresh(true, false) end)
+	Dropdown(panel, 16, y - 34, "wellFedMode", WELL_FED_CHOICES, function(v) db.wellFedMode = v; ns.Refresh(false, false) end)
 
 	-- Right column: which buttons show
 	Header(panel, "Buttons", 330, -64, 270)
